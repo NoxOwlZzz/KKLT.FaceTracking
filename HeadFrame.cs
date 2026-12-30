@@ -10,17 +10,19 @@ namespace KKLT.FaceTracking
         internal readonly Renderer Target;
         internal readonly Transform Root;
         internal readonly Transform Bone;
+        internal readonly GameObject Accessory;
         private readonly bool hair;
         private Vector4 savedForward;
         private Vector4 previousForward;
         private Vector4 previousLeft;
         private bool written;
 
-        private HeadFrame(Renderer target, Transform root, Transform bone, bool hair)
+        private HeadFrame(Renderer target, Transform root, Transform bone, bool hair, GameObject accessory)
         {
             Target = target;
             Root = root;
             Bone = bone;
+            Accessory = accessory;
             this.hair = hair;
         }
 
@@ -52,12 +54,12 @@ namespace KKLT.FaceTracking
 
         internal static HeadFrame Bind(Renderer face, Transform root)
         {
-            return Supports(face) ? Create(face, root, false) : null;
+            return Supports(face) ? Create(face, root, false, null) : null;
         }
 
-        internal static HeadFrame Create(Renderer target, Transform root, bool hair)
+        internal static HeadFrame Create(Renderer target, Transform root, bool hair, GameObject accessory)
         {
-            if (!root || !target || !target.transform.IsChildOf(root)) return null;
+            if (!root || !target || !target.transform.IsChildOf(accessory ? accessory.transform : root)) return null;
             Transform bone = root.Find("cf_J_N_FaceRoot/cf_J_FaceRoot/cf_J_FaceBase");
             if (!bone)
             {
@@ -65,13 +67,15 @@ namespace KKLT.FaceTracking
                 FindBone(root, ref bone, ref ambiguous);
                 if (ambiguous || !bone) return null;
             }
-            return new HeadFrame(target, root, bone, hair);
+            return new HeadFrame(target, root, bone, hair, accessory);
         }
 
         internal bool Matches(Renderer target, Transform root)
         {
-            return target && root && Bone && Target == target && Root == root &&
-                   target.transform.IsChildOf(root) && Bone.IsChildOf(root);
+            if (!target || !root || !Bone || Target != target || Root != root || !Bone.IsChildOf(root)) return false;
+            // A slot can be parented outside the head. A destroyed slot must never become native hair.
+            return ReferenceEquals(Accessory, null) ? target.transform.IsChildOf(root)
+                : Accessory && target.transform.IsChildOf(Accessory.transform);
         }
 
         private static Vector4 Axis(Vector3 direction)

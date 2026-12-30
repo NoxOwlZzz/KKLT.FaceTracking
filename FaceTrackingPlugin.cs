@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace KKLT.FaceTracking
 {
-    [BepInPlugin("NightOwlZzz.KKLT.FaceTracking", "KKLT Face Tracking", "0.2.1")]
+    [BepInPlugin("NightOwlZzz.KKLT.FaceTracking", "KKLT Face Tracking", "0.2.2")]
 #if KKS
     [BepInProcess("KoikatsuSunshine.exe")]
 #else
@@ -94,7 +94,7 @@ namespace KKLT.FaceTracking
                 }
                 var front = FrontOf(cha);
                 head.Refresh(cha.rendFace, RootOf(cha), front ? front.transform : null,
-                             front ? front.rendHair : null);
+                             front ? front.rendHair : null, cha.objAccessory);
             }
         }
 
@@ -106,7 +106,7 @@ namespace KKLT.FaceTracking
                 if (!cha) { item.Value.Release(); continue; }
                 var front = FrontOf(cha);
                 item.Value.Apply(cha.rendFace, RootOf(cha), front ? front.transform : null,
-                                 front ? front.rendHair : null);
+                                 front ? front.rendHair : null, cha.objAccessory);
             }
         }
     }
